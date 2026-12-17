@@ -261,6 +261,9 @@
     { id: 'mixed-quiz', name: 'Daily Mixed Quiz', play: 'https://kavishavi.github.io/mixed-quiz/',
       blurb: 'Six mixed-topic questions, from easy to hardest.', live: true, h: 820,
       num: function (ds) { return Math.round((pd(ds) - pd('2026-12-16')) / 864e5) + 1; } },
+    { id: 'mensuration-quiz', name: 'Mensuration Quiz', play: 'https://kavishavi.github.io/mensuration-quiz/',
+      blurb: 'Six questions on perimeter, area and volume, with worked answers.', live: true, standalone: true, h: 820,
+      num: function () { return 1; } },
     { id: 'history-quiz', name: 'Daily Indian History Quiz', play: 'https://kavishavi.github.io/history-quiz/',
       blurb: 'A daily quiz on Indian history, ancient to contemporary.', live: true, h: 820,
       num: function (ds) { return Math.round((pd(ds) - pd('2026-12-11')) / 864e5) + 1; } },
@@ -288,6 +291,7 @@
   var dateParam = qs.get('date');
   var viewDs = validDate(dateParam) && dateParam <= todayDs ? dateParam : shiftDate(todayDs, -off);
   var isCurrent = viewDs === todayDs;
+  if (!isCurrent) QUIZZES = QUIZZES.filter(function (qz) { return !qz.standalone; });
   var rollingDay = false;
   function syncLocalDay() {
     if (!rollingDay && localDateStr(new Date()) !== todayDs) {
@@ -356,7 +360,7 @@
   function initial(name) { return esc((name || '?').trim().charAt(0).toUpperCase() || '?'); }
 
   /* Quizzes / Puzzles toggle: one set of posts is shown at a time. */
-  var QUIZ_IDS = { 'kavita-quiz': 1, 'ai-quiz': 1, 'metallurgy-quiz': 1, 'mixed-quiz': 1, 'history-quiz': 1, 'gulzar-quiz': 1 };
+  var QUIZ_IDS = { 'kavita-quiz': 1, 'ai-quiz': 1, 'metallurgy-quiz': 1, 'mixed-quiz': 1, 'history-quiz': 1, 'gulzar-quiz': 1, 'mensuration-quiz': 1 };
   QUIZZES.forEach(function (qz) { qz.kind = QUIZ_IDS[qz.id] ? 'quizzes' : 'puzzles'; });
   var quizbar = document.getElementById('quizbar');
   var tgl = document.createElement('div');
@@ -473,7 +477,7 @@
     post.className = isCurrent ? 'post' : 'post archive-post';
     post.id = 'post-' + qz.id;
     var beforeGulzar = qz.id === 'gulzar-quiz' && viewDs < FIRST_ARCHIVE[qz.id];
-    var when = beforeGulzar ? 'पहली क्विज़ 13 दिसंबर से' : qz.live
+    var when = qz.standalone ? 'Standalone round · 6 questions' : beforeGulzar ? 'पहली क्विज़ 13 दिसंबर से' : qz.live
       ? (isCurrent ? 'Today\u2019s quiz \u00b7 #' + puzzleNo
                    : 'Puzzle #' + puzzleNo + ' \u00b7 ' + vd.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }))
       : (isCurrent ? 'Today\u2019s quiz' : 'Quiz for ' + vd.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }));
@@ -487,8 +491,10 @@
     post.innerHTML = headHtml;
     if (qz.live) {
       var tools = document.createElement('div'); tools.className = 'archive-tools';
-      var past = document.createElement('button'); past.type = 'button'; past.textContent = 'Past days';
-      past.onclick = function () { pastDays(qz); }; tools.appendChild(past);
+      if (!qz.standalone) {
+        var past = document.createElement('button'); past.type = 'button'; past.textContent = 'Past days';
+        past.onclick = function () { pastDays(qz); }; tools.appendChild(past);
+      }
       if (qz.id === 'hinglish-wordle') {
         var hint = document.createElement('p'); hint.className = 'wordle-hint';
         hint.textContent = 'Tap the letters, or click the board and type.';
