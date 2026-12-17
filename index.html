@@ -261,6 +261,12 @@
     { id: 'mixed-quiz', name: 'Daily Mixed Quiz', play: 'https://kavishavi.github.io/mixed-quiz/',
       blurb: 'Six mixed-topic questions, from easy to hardest.', live: true, h: 820,
       num: function (ds) { return Math.round((pd(ds) - pd('2026-12-16')) / 864e5) + 1; } },
+    { id: 'hindi-grammar-quiz', name: 'हिन्दी व्याकरण एवं वर्तनी', play: 'https://kavishavi.github.io/hindi-grammar-quiz/',
+      blurb: 'व्याकरण और वर्तनी के छह सवाल, जवाबों की व्याख्या के साथ।', live: true, standalone: true, h: 820,
+      num: function () { return 1; } },
+    { id: 'english-grammar-quiz', name: 'English Grammar and Spelling', play: 'https://kavishavi.github.io/english-grammar-quiz/',
+      blurb: 'Six questions on English grammar and spelling, with explanations.', live: true, standalone: true, h: 820,
+      num: function () { return 1; } },
     { id: 'mensuration-quiz', name: 'Mensuration Quiz', play: 'https://kavishavi.github.io/mensuration-quiz/',
       blurb: 'Six questions on perimeter, area and volume, with worked answers.', live: true, standalone: true, h: 820,
       num: function () { return 1; } },
@@ -360,7 +366,7 @@
   function initial(name) { return esc((name || '?').trim().charAt(0).toUpperCase() || '?'); }
 
   /* Quizzes / Puzzles toggle: one set of posts is shown at a time. */
-  var QUIZ_IDS = { 'kavita-quiz': 1, 'ai-quiz': 1, 'metallurgy-quiz': 1, 'mixed-quiz': 1, 'history-quiz': 1, 'gulzar-quiz': 1, 'mensuration-quiz': 1 };
+  var QUIZ_IDS = { 'kavita-quiz': 1, 'ai-quiz': 1, 'metallurgy-quiz': 1, 'mixed-quiz': 1, 'history-quiz': 1, 'gulzar-quiz': 1, 'mensuration-quiz': 1, 'hindi-grammar-quiz': 1, 'english-grammar-quiz': 1 };
   QUIZZES.forEach(function (qz) { qz.kind = QUIZ_IDS[qz.id] ? 'quizzes' : 'puzzles'; });
   var quizbar = document.getElementById('quizbar');
   var tgl = document.createElement('div');
