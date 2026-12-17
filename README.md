@@ -1,6 +1,8 @@
 # Qwizbook
+
 Qwizbook is a learning network for daily quizzes and puzzles.
 
-Play: https://qwizbook.com/
+- Play or share: https://qwizbook.com/
+- Canonical game site: https://kavishavi.github.io/qwizbook/
 
-The original GitHub Pages URL and puzzle links remain in use so existing game progress and scores stay with the same browser.
+The old game and replay links redirect on the same GitHub Pages host so browser progress and score state stay available.
