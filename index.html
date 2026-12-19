@@ -432,14 +432,23 @@
     } catch (e) {}
     QUIZZES.forEach(function (qz) { if (qz.id === h) sel[qz.kind] = qz.id; });
   })();
+  function quizPillLabel(qz) {
+    return qz.name.normalize('NFC').replace(/^(?:Daily|दैनिक)\s+/i, '').replace(/\s+(?:Quiz|क्विज़|क्विज)\s*$/i, '');
+  }
+  var pillCollators = { en: new Intl.Collator('en', { sensitivity: 'base' }), hi: new Intl.Collator('hi', { sensitivity: 'base' }) };
   function buildSub() {
     qbsub.innerHTML = '';
-    QUIZZES.filter(function (qz) { return qz.kind === view; }).forEach(function (qz) {
+    var items = QUIZZES.filter(function (qz) { return qz.kind === view; });
+    if (view === 'quizzes') items.sort(function (a, b) {
+      var x = quizPillLabel(a), y = quizPillLabel(b);
+      // Keep the scripts together and alphabetize by the displayed label in each script.
+      var hx = /^[\u0900-\u097f]/.test(x), hy = /^[\u0900-\u097f]/.test(y);
+      return hx !== hy ? Number(hx) - Number(hy) : pillCollators[hx ? 'hi' : 'en'].compare(x, y);
+    });
+    items.forEach(function (qz) {
       var b = document.createElement('button');
       b.type = 'button';
-      b.textContent = qz.kind === 'quizzes'
-        ? qz.name.normalize('NFC').replace(/^(?:Daily|दैनिक)\s+/i, '').replace(/\s+(?:Quiz|क्विज़|क्विज)\s*$/i, '')
-        : qz.name;
+      b.textContent = qz.kind === 'quizzes' ? quizPillLabel(qz) : qz.name;
       b.className = qz.id === sel[view] ? 'on' : '';
       b.onclick = function () { selectGame(qz.id); };
       qbsub.appendChild(b);
