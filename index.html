@@ -102,7 +102,7 @@
   .archive-dialog { max-width:calc(100% - 64px); width:340px; border:1px solid var(--line); border-radius:14px; padding:18px; color:var(--ink); }
   .archive-dialog::backdrop { background:#0007; }
   .archive-dialog h2 { margin:0 0 12px; font-size:18px; }
-  .archive-dialog input, .archive-dialog button { font:inherit; padding:6px; }
+  .archive-dialog input, .archive-dialog select, .archive-dialog button { font:inherit; padding:6px; }
   .archive-dialog form { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
   .archive-dialog p { font-size:13px; color:var(--muted); }
 </style>
@@ -262,14 +262,14 @@
       blurb: 'Six mixed-topic questions, from easy to hardest.', live: true, h: 820,
       num: function (ds) { return Math.round((pd(ds) - pd('2026-12-16')) / 864e5) + 1; } },
     { id: 'hindi-grammar-quiz', name: 'हिन्दी व्याकरण एवं वर्तनी', play: 'https://kavishavi.github.io/hindi-grammar-quiz/',
-      blurb: 'व्याकरण और वर्तनी के छह सवाल, जवाबों की व्याख्या के साथ।', live: true, standalone: true, h: 820,
-      num: function () { return 1; } },
+      blurb: 'व्याकरण और वर्तनी के रोज़ छह नए सवाल, जवाबों की व्याख्या के साथ।', live: true, datedRound: true, h: 820,
+      num: function (ds) { return (Date.parse(ds) - Date.parse('2026-12-18')) / 864e5 + 1; } },
     { id: 'english-grammar-quiz', name: 'English Grammar and Spelling', play: 'https://kavishavi.github.io/english-grammar-quiz/',
-      blurb: 'Six questions on English grammar and spelling, with explanations.', live: true, standalone: true, h: 820,
-      num: function () { return 1; } },
+      blurb: 'Six new English grammar and spelling questions each day, with explanations.', live: true, datedRound: true, h: 820,
+      num: function (ds) { return (Date.parse(ds) - Date.parse('2026-12-18')) / 864e5 + 1; } },
     { id: 'mensuration-quiz', name: 'Mensuration Quiz', play: 'https://kavishavi.github.io/mensuration-quiz/',
-      blurb: 'Six questions on perimeter, area and volume, with worked answers.', live: true, standalone: true, h: 820,
-      num: function () { return 1; } },
+      blurb: 'Six new perimeter, area and volume questions each day, with worked answers.', live: true, datedRound: true, h: 820,
+      num: function (ds) { return (Date.parse(ds) - Date.parse('2026-12-17')) / 864e5 + 1; } },
     { id: 'history-quiz', name: 'Daily Indian History Quiz', play: 'https://kavishavi.github.io/history-quiz/',
       blurb: 'A daily quiz on Indian history, ancient to contemporary.', live: true, h: 820,
       num: function (ds) { return Math.round((pd(ds) - pd('2026-12-11')) / 864e5) + 1; } },
@@ -313,12 +313,12 @@
   }
   var FIRST_ARCHIVE = {
     'hinglish-wordle':'2022-03-30', 'word-matrix':'2026-11-14', 'word-matrix-4':'2026-12-14', 'kavita-quiz':'2026-11-08',
-    'ai-quiz':'2026-11-10', 'metallurgy-quiz':'2026-11-21', 'mixed-quiz':'2026-12-16', 'history-quiz':'2026-12-11', 'gulzar-quiz':'2026-12-13', 'hindi-matrix-3':'2026-06-01', 'hindi-matrix-4':'2026-06-01'
+    'ai-quiz':'2026-11-10', 'metallurgy-quiz':'2026-11-21', 'mixed-quiz':'2026-12-16', 'hindi-grammar-quiz':'2026-12-18', 'english-grammar-quiz':'2026-12-18', 'mensuration-quiz':'2026-12-17', 'history-quiz':'2026-12-11', 'gulzar-quiz':'2026-12-13', 'hindi-matrix-3':'2026-06-01', 'hindi-matrix-4':'2026-06-01'
   };
   var quizDates = {};
   function availableDates(qz) {
     if (!QUIZ_IDS[qz.id]) return Promise.resolve(null);
-    if (!quizDates[qz.id]) quizDates[qz.id] = fetch(new URL('questions.json', qz.play)).then(function (r) {
+    if (!quizDates[qz.id]) quizDates[qz.id] = fetch(new URL(qz.datedRound ? 'questions.json?v=20261219daily1' : 'questions.json', qz.play), qz.datedRound ? {cache:'no-cache'} : undefined).then(function (r) {
       if (!r.ok) throw new Error('calendar'); return r.json();
     }).then(function (bank) {
       return new Set((bank.days || []).filter(function (day) { return (day.questions || []).length; }).map(function (day) { return day.date; }));
@@ -326,6 +326,7 @@
     return quizDates[qz.id];
   }
   function pastDays(qz) {
+    if (qz.datedRound) { datedPastDays(qz); return; }
     var dialog = document.createElement('dialog');
     dialog.className = 'archive-dialog';
     dialog.innerHTML = '<h2>Past days</h2><form><label for="qb-past-date">Puzzle date</label><input id="qb-past-date" type="date" required><button>Play</button><button type="button">Cancel</button></form><p>Replay only. Today’s score and streak won’t change.</p><p role="status"></p>';
@@ -349,7 +350,38 @@
     };
     document.body.appendChild(dialog); dialog.showModal();
   }
+  function datedPastDays(qz) {
+    var dialog = document.createElement('dialog');
+    dialog.className = 'archive-dialog';
+    dialog.innerHTML = '<h2>Past days</h2><form><label for="qb-available-date">Puzzle date</label><select id="qb-available-date" required disabled></select><button disabled>Play</button><button type="button">Cancel</button></form><p>Replay only. Today’s score and streak won’t change.</p><p role="status">Loading available dates…</p>';
+    var field = dialog.querySelector('select'), play = dialog.querySelector('button'), message = dialog.querySelector('[role=status]');
+    dialog.querySelector('button[type=button]').onclick = function () { dialog.close(); };
+    dialog.addEventListener('close', function () { dialog.remove(); });
+    dialog.querySelector('form').onsubmit = function (event) {
+      event.preventDefault();
+      if (!field.disabled && field.value) location.href = dateLink(field.value, qz.id);
+    };
+    document.body.appendChild(dialog); dialog.showModal();
+    availableDates(qz).then(function (dates) {
+      if (!dialog.open) return;
+      var choices = Array.from(dates).filter(function (ds) {return validDate(ds) && ds < todayDs && ds >= FIRST_ARCHIVE[qz.id];}).sort().reverse();
+      choices.forEach(function (ds) {
+        var label = pd(ds).toLocaleDateString(undefined, {dateStyle:'medium'}) + ' · #' + qz.num(ds);
+        field.add(new Option(label,ds));
+      });
+      if (!isCurrent && choices.includes(viewDs)) field.value = viewDs;
+      field.disabled = play.disabled = !choices.length;
+      message.textContent = choices.length ? '' : 'No past puzzles yet.';
+    }).catch(function () { message.textContent = 'Could not load past days. Close and try again.'; });
+  }
+  function roundSource(qz, ds) {
+    var url = new URL(qz.play);
+    url.searchParams.set('v','20261219daily1');
+    if (ds) url.searchParams.set('date',ds);
+    return url.href;
+  }
   function archiveSource(qz) {
+    if (qz.datedRound) return roundSource(qz, viewDs);
     if (qz.id === 'hinglish-wordle' || qz.id === 'word-matrix' || qz.id === 'word-matrix-4') {
       var url = new URL(qz.play); url.searchParams.set('date', viewDs); return url.href;
     }
@@ -517,7 +549,7 @@
         frame.addEventListener('load', function () {
           if (syncLocalDay()) useHubResults(frame, qz.id);
         });
-        frame.src = isCurrent ? qz.play : archiveSource(qz);
+        frame.src = isCurrent ? (qz.datedRound ? roundSource(qz) : qz.play) : archiveSource(qz);
         frame.title = qz.name;
         frame.style.height = (qz.h || 840) + 'px';
         frame.setAttribute('loading', 'lazy'); wrap.appendChild(frame);
@@ -586,7 +618,7 @@
     var feed = document.getElementById('feed');
     feed.innerHTML = '';
     QUIZZES.forEach(function (qz) {
-      if (qz.id === 'mixed-quiz' && viewDs < FIRST_ARCHIVE[qz.id]) return;
+      if ((qz.datedRound || qz.id === 'mixed-quiz') && viewDs < FIRST_ARCHIVE[qz.id]) return;
       var puzzleNo = qz.live ? qz.num(viewDs) : null;
       var ui = buildPost(qz, puzzleNo);
       feed.appendChild(ui.post);
