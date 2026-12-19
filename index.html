@@ -437,7 +437,9 @@
     QUIZZES.filter(function (qz) { return qz.kind === view; }).forEach(function (qz) {
       var b = document.createElement('button');
       b.type = 'button';
-      b.textContent = qz.name.replace(/^Daily /, '');
+      b.textContent = qz.kind === 'quizzes'
+        ? qz.name.normalize('NFC').replace(/^(?:Daily|दैनिक)\s+/i, '').replace(/\s+(?:Quiz|क्विज़|क्विज)\s*$/i, '')
+        : qz.name;
       b.className = qz.id === sel[view] ? 'on' : '';
       b.onclick = function () { selectGame(qz.id); };
       qbsub.appendChild(b);
