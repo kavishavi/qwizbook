@@ -561,7 +561,9 @@
         frame.addEventListener('load', function () {
           if (syncLocalDay()) useHubResults(frame, qz.id);
         });
-        frame.src = isCurrent ? (qz.datedRound ? roundSource(qz) : qz.play) : archiveSource(qz);
+        var embed = new URL(isCurrent ? (qz.datedRound ? roundSource(qz) : qz.play) : archiveSource(qz), location.href);
+        embed.searchParams.set('share', '20261220root');
+        frame.src = embed.href;
         frame.title = qz.name;
         frame.style.height = (qz.h || 840) + 'px';
         frame.setAttribute('loading', 'lazy'); wrap.appendChild(frame);
@@ -875,7 +877,9 @@
       ev.preventDefault();
     },true);
   }
-  fetch(base).then(function (r) { if (!r.ok) throw new Error('Game unavailable'); return r.text(); }).then(function (html) {
+  var freshBase = new URL(base);
+  freshBase.searchParams.set('share', '20261220root');
+  fetch(freshBase).then(function (r) { if (!r.ok) throw new Error('Game unavailable'); return r.text(); }).then(function (html) {
     var parsed = new DOMParser().parseFromString(html,'text/html');
     if (!parsed.head || !parsed.body) throw new Error('Page unavailable');
     parsed.querySelectorAll('base,script[data-goatcounter],script[src*="analytics.js"],script[src*="quizbook.js"]').forEach(function (s) { s.remove(); });
