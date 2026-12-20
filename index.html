@@ -408,7 +408,7 @@
     var b = document.createElement('button');
     b.type = 'button';
     b.textContent = k[1];
-    b.onclick = function () { setView(k[0]); };
+    b.onclick = function () { setView(k[0]); var p = postsById[sel[k[0]]]; if (p) openLatestIfMissing(p); };
     tglBtns[k[0]] = b;
     tgl.appendChild(b);
   });
@@ -458,6 +458,27 @@
   function applyView() {
     (posts || []).forEach(function (p) { p.ui.post.style.display = (p.qz.kind === view && p.qz.id === sel[view]) ? '' : 'none'; });
   }
+  var selectionEpoch = 0;
+  function latestQuizLink(ds, id) {
+    var url = new URL(location.href);
+    url.searchParams.delete('off');
+    if (ds === todayDs) url.searchParams.delete('date');
+    else url.searchParams.set('date', ds);
+    url.hash = 'post-' + id;
+    return url.href;
+  }
+  function openLatestIfMissing(p) {
+    var epoch = ++selectionEpoch;
+    if (isCurrent || p.qz.kind !== 'quizzes') return;
+    availableDates(p.qz).then(function (dates) {
+      if (epoch !== selectionEpoch || view !== p.qz.kind || sel[view] !== p.qz.id || !syncLocalDay()) return;
+      if (!dates || dates.has(viewDs)) return;
+      var latest = Array.from(dates).filter(function (ds) {
+        return validDate(ds) && ds >= FIRST_ARCHIVE[p.qz.id] && ds <= todayDs;
+      }).sort().pop();
+      if (latest) location.assign(latestQuizLink(latest, p.qz.id));
+    }).catch(function () { /* Keep the existing load message on an unverified calendar. */ });
+  }
   function selectGame(id) {
     var p = postsById[id];
     if (!p) return;
@@ -467,8 +488,10 @@
     if (history.replaceState) history.replaceState(null, '', '#post-' + id);
     var el = document.getElementById('post-' + id);
     if (el) el.scrollIntoView({ block: 'start' });
+    openLatestIfMissing(p);
   }
   function setView(k) {
+    selectionEpoch++;
     view = k;
     try { localStorage.setItem('qb_view', k); } catch (e) {}
     Object.keys(tglBtns).forEach(function (n) { tglBtns[n].className = n === k ? 'on' : ''; });
@@ -632,7 +655,6 @@
     var feed = document.getElementById('feed');
     feed.innerHTML = '';
     QUIZZES.forEach(function (qz) {
-      if ((qz.datedRound || qz.id === 'mixed-quiz') && viewDs < FIRST_ARCHIVE[qz.id]) return;
       var puzzleNo = qz.live ? qz.num(viewDs) : null;
       var ui = buildPost(qz, puzzleNo);
       feed.appendChild(ui.post);
@@ -778,7 +800,7 @@
     var m = e.data;
     if (!m || m.qb !== 1) return;
     if (m.nav === 'quizzes') { goTo('#quizbar'); }
-    else if (m.nav === 'quiz' && m.id && postsById[m.id]) { goTo('#post-' + m.id); }
+    else if (m.nav === 'quiz' && m.id && postsById[m.id]) { selectGame(m.id); }
     else if (m.nav === 'refresh' && m.id && postsById[m.id]) {
       refreshComments();
     }
