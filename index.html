@@ -271,6 +271,9 @@
     { id: 'mensuration-quiz', name: 'Mensuration Quiz', play: 'https://kavishavi.github.io/mensuration-quiz/',
       blurb: 'Six new perimeter, area and volume questions each day, with worked answers.', live: true, datedRound: true, h: 820,
       num: function (ds) { return (Date.parse(ds) - Date.parse('2026-12-17')) / 864e5 + 1; } },
+    { id: 'botany-quiz', name: 'Daily Botany Quiz', play: 'https://kavishavi.github.io/botany-quiz/',
+      blurb: 'Six new questions on plants each day, from easy to hardest.', live: true, datedRound: true, h: 820,
+      num: function (ds) { return (Date.parse(ds) - Date.parse('2026-12-25')) / 864e5 + 1; } },
     { id: 'history-quiz', name: 'Daily Indian History Quiz', play: 'https://kavishavi.github.io/history-quiz/',
       blurb: 'A daily quiz on Indian history, ancient to contemporary.', live: true, h: 820,
       num: function (ds) { return Math.round((pd(ds) - pd('2026-12-11')) / 864e5) + 1; } },
@@ -314,7 +317,7 @@
   }
   var FIRST_ARCHIVE = {
     'hinglish-wordle':'2022-03-30', 'word-matrix':'2026-11-14', 'word-matrix-4':'2026-12-14', 'kavita-quiz':'2026-11-08',
-    'ai-quiz':'2026-11-10', 'metallurgy-quiz':'2026-11-21', 'mixed-quiz':'2026-12-16', 'hindi-grammar-quiz':'2026-12-18', 'english-grammar-quiz':'2026-12-18', 'mensuration-quiz':'2026-12-17', 'history-quiz':'2026-12-11', 'gulzar-quiz':'2026-12-13', 'hindi-matrix-3':'2026-06-01', 'hindi-matrix-4':'2026-06-01'
+    'ai-quiz':'2026-11-10', 'metallurgy-quiz':'2026-11-21', 'mixed-quiz':'2026-12-16', 'hindi-grammar-quiz':'2026-12-18', 'english-grammar-quiz':'2026-12-18', 'mensuration-quiz':'2026-12-17', 'history-quiz':'2026-12-11', 'botany-quiz':'2026-12-25', 'gulzar-quiz':'2026-12-13', 'hindi-matrix-3':'2026-06-01', 'hindi-matrix-4':'2026-06-01'
   };
   var quizDates = {};
   function availableDates(qz) {
@@ -399,7 +402,7 @@
   function initial(name) { return esc((name || '?').trim().charAt(0).toUpperCase() || '?'); }
 
   /* Quizzes / Puzzles toggle: one set of posts is shown at a time. */
-  var QUIZ_IDS = { 'kavita-quiz': 1, 'ai-quiz': 1, 'metallurgy-quiz': 1, 'mixed-quiz': 1, 'history-quiz': 1, 'gulzar-quiz': 1, 'mensuration-quiz': 1, 'hindi-grammar-quiz': 1, 'english-grammar-quiz': 1 };
+  var QUIZ_IDS = { 'kavita-quiz': 1, 'ai-quiz': 1, 'metallurgy-quiz': 1, 'mixed-quiz': 1, 'history-quiz': 1, 'botany-quiz': 1, 'gulzar-quiz': 1, 'mensuration-quiz': 1, 'hindi-grammar-quiz': 1, 'english-grammar-quiz': 1 };
   QUIZZES.forEach(function (qz) { qz.kind = QUIZ_IDS[qz.id] ? 'quizzes' : 'puzzles'; });
   var quizbar = document.getElementById('quizbar');
   var tgl = document.createElement('div');
