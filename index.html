@@ -106,6 +106,12 @@
   .archive-dialog input, .archive-dialog select, .archive-dialog button { font:inherit; padding:6px; }
   .archive-dialog form { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
   .archive-dialog p { font-size:13px; color:var(--muted); }
+  .qbhowto { display:flex; justify-content:center; margin:0 0 12px; }
+  .qbhowto button { border:1px solid #3d723c; background:#fff; color:#2c512d; font:700 14px system-ui,sans-serif; padding:8px 16px; min-height:40px; border-radius:999px; cursor:pointer; }
+  .qbhowto[hidden] { display:none; }
+  .qbvideo { position:fixed; inset:0; z-index:5000; background:rgba(0,0,0,.92); display:flex; flex-direction:column; align-items:center; justify-content:center; padding:8px; box-sizing:border-box; }
+  .qbvideo button { align-self:flex-end; border:0; border-radius:999px; background:#fff; color:#1a1a2e; font:700 15px system-ui,sans-serif; padding:8px 16px; min-height:40px; margin-bottom:8px; cursor:pointer; }
+  .qbvideo video { width:100%; max-width:420px; min-height:0; flex:1 1 auto; background:#000; object-fit:contain; }
 </style>
 </head>
 <body>
@@ -420,6 +426,38 @@
   var qbsub = document.createElement('div');
   qbsub.className = 'qbsub';
   quizbar.parentNode.insertBefore(qbsub, quizbar.nextSibling);
+  /* How-to-play video. It plays here on Qwizbook; nothing leaves the site. */
+  function openHowTo() {
+    if (document.querySelector('.qbvideo')) return;
+    var box = document.createElement('div'); box.className = 'qbvideo';
+    box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'How to play video');
+    var close = document.createElement('button'); close.type = 'button'; close.textContent = '\u2715 Close';
+    var video = document.createElement('video');
+    video.controls = true; video.playsInline = true; video.setAttribute('playsinline', '');
+    video.poster = 'how-to-play.jpg'; video.src = 'how-to-play.mp4';
+    var overflow = document.body.style.overflow;
+    function shut() { video.pause(); box.remove(); document.body.style.overflow = overflow; document.removeEventListener('keydown', esc); }
+    function esc(e) { if (e.key === 'Escape') shut(); }
+    close.onclick = shut;
+    document.addEventListener('keydown', esc);
+    box.append(close, video); document.body.appendChild(box);
+    document.body.style.overflow = 'hidden';
+    var playing = video.play(); if (playing) playing.catch(function () {});
+  }
+  /* The same button inside a puzzle's own ? help (same-origin frame). */
+  function howToButton(d) {
+    var b = d.createElement('button'); b.type = 'button'; b.className = 'qb-howto-video';
+    b.textContent = '\u25B6 वीडियो देखें \u00B7 Watch how to play';
+    b.style.cssText = 'display:block;width:100%;margin:0 0 12px;border:0;border-radius:8px;padding:10px 12px;background:#376535;color:#fff;font:700 14px system-ui,sans-serif;cursor:pointer;min-height:44px';
+    b.addEventListener('click', openHowTo);
+    return b;
+  }
+  var howTo = document.createElement('div'); howTo.className = 'qbhowto';
+  var howToOpen = document.createElement('button'); howToOpen.type = 'button';
+  howToOpen.textContent = '? कैसे खेलें \u00B7 How to play \u25B6';
+  howToOpen.onclick = openHowTo;
+  howTo.appendChild(howToOpen);
+  quizbar.parentNode.insertBefore(howTo, qbsub);
   var view = 'puzzles';
   var sel = {};
   QUIZZES.forEach(function (qz) { if (!sel[qz.kind]) sel[qz.kind] = qz.id; });
@@ -501,6 +539,7 @@
     try { localStorage.setItem('qb_view', k); } catch (e) {}
     Object.keys(tglBtns).forEach(function (n) { tglBtns[n].className = n === k ? 'on' : ''; });
     buildSub();
+    howTo.hidden = k !== 'puzzles';
     applyView();
   }
 
@@ -681,6 +720,8 @@
       root.appendChild(style);
     }
     hideFeed(d.head);
+    var helpPanel = d.querySelector('.help-sidebar .help-content');
+    if (helpPanel && !helpPanel.querySelector('.qb-howto-video')) helpPanel.prepend(howToButton(d));
     if (window.qbMatrixExtraWords) frame.qbResultsCleanup = window.qbMatrixExtraWords(frame.contentWindow, gameId, viewDs);
     if (gameId === 'hinglish-wordle') {
       // Wordle opens and replaces its stats UI inside nested open shadow roots.
@@ -710,6 +751,7 @@
           intro.prepend(start);
           // The composed button click reaches the game's own modal close handler.
           start.addEventListener('click', function () { frame.contentWindow.focus(); });
+          start.after(howToButton(d));
         }
         var stats = root && root.querySelector('game-stats');
         if (stats && stats.shadowRoot) hideFeed(stats.shadowRoot);
