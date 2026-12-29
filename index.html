@@ -612,6 +612,11 @@
         var past = document.createElement('button'); past.type = 'button'; past.textContent = 'Past days';
         past.onclick = function () { pastDays(qz); }; tools.appendChild(past);
       }
+      if (qz.kind === 'puzzles') {
+        var watch = document.createElement('button'); watch.type = 'button'; watch.className = 'qb-card-video';
+        watch.textContent = '\u25B6 वीडियो देखें \u00B7 Watch how to play';
+        watch.onclick = openHowTo; tools.appendChild(watch);
+      }
       if (qz.id === 'hinglish-wordle') {
         var hint = document.createElement('p'); hint.className = 'wordle-hint';
         hint.textContent = 'Tap the letters, or click the board and type.';
